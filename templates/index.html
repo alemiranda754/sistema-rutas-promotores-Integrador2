@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Ruta de Promotores</title>
+    <style>
+        table, th, td { border: 1px solid black; border-collapse: collapse; padding: 6px; }
+        select, input { margin-right: 10px; }
+    </style>
+</head>
+<body>
+    <h2>Configuración</h2>
+    <form method="POST">
+        <label>N° Promotores:
+            <input type="number" name="promotores" value="{{ promotores or 5 }}" min="1" required>
+        </label>
+        <label>Visitas por día:
+            <input type="number" name="visitas" value="{{ visitas or 5 }}" min="1" required>
+        </label>
+        <button type="submit">Generar planificación</button>
+    </form>
+
+    <hr>
+
+    <h2>Mapa con Rutas Planificadas</h2>
+    <iframe src="{{ url_for('static', filename='mapa.html') }}" width="100%" height="500"></iframe>
+
+    <h3>Filtro:</h3>
+    <label>Promotor:
+        <select id="promotorFilter" onchange="filterTable()">
+            <option value="todos">Todos</option>
+            {% for p in range(promotores) %}
+            <option value="{{ p }}">Promotor {{ p }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Semana:
+        <select id="semanaFilter" onchange="filterTable()">
+            <option value="todas">Todas</option>
+            <option>1</option><option>2</option><option>3</option><option>4</option>
+        </select>
+    </label>
+
+    <table id="tablaPDV">
+        <tr><th>Promotor</th><th>Semana</th><th>Día</th><th>PDV</th></tr>
+        {% for row in tabla %}
+        <tr>
+            <td>{{ row['Promotor'] }}</td>
+            <td>{{ row['Semana'] }}</td>
+            <td>{{ row['Dia'] }}</td>
+            <td>{{ row['Punto de Venta'] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <script>
+        function filterTable() {
+            const prom = document.getElementById("promotorFilter").value;
+            const sem = document.getElementById("semanaFilter").value;
+            const rows = document.querySelectorAll("#tablaPDV tr:not(:first-child)");
+
+            rows.forEach(row => {
+                const [p, s] = [row.cells[0].textContent, row.cells[1].textContent];
+                const show = (prom === "todos" || prom === p) &&
+                             (sem === "todas" || sem === s);
+                row.style.display = show ? "" : "none";
+            });
+        }
+    </script>
+</body>
+</html>
