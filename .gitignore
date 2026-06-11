@@ -18,3 +18,14 @@ Thumbs.db
 
 # Si luego no quieres subir datos grandes
 # data/*.csv
+
+# Bases de datos y volumen de Podman
+instance/
+pgdata/
+*.db
+*.sqlite
+*.sqlite3
+logs/
+
+# Carpeta de memoria interna (privada)
+private/
